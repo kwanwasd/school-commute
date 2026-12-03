@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { cities, forecastUrl, sampleForecast, selectHours, suggestions } from './weather.js'
+import Timetable from './Timetable.jsx'
 import './style.css'
 
 const storageKey = 'school-commute-checklist-v1'
@@ -69,6 +70,20 @@ function App() {
     }
   }
 
+  useEffect(() => {
+    loadForecast()
+    return () => activeRequest.current?.abort()
+  }, [])
+
+  function addItems(names) {
+    setItems(current => [
+      ...current,
+      ...names.filter(itemName => !current.some(item => item.name === itemName))
+        .map(itemName => ({ id: crypto.randomUUID(), name: itemName, done: false })),
+    ])
+    setListMessage('추천 준비물을 확인하세요.')
+  }
+
   function saveItem(event) {
     event.preventDefault()
     const cleanName = name.trim()
@@ -135,12 +150,14 @@ function App() {
               <div className="recommend">
                 <strong>날씨에 따른 준비물</strong>
                 <p>{recommended.length ? recommended.join(', ') : '이 시간대에 추가로 권장하는 물품이 없어요.'}</p>
+                {recommended.length > 0 && <button onClick={() => addItems(recommended)}>체크리스트에 추가</button>}
                 <small>강수확률 50% 이상이면 우산, 기온 10℃ 이하면 겉옷을 추천해요.</small>
               </div>
             </>}
           </div>
           <p className="credit">예보 제공 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
         </section>
+        <Timetable addItems={addItems} />
         <section className="card">
           <div className="list-heading"><h2>준비물 목록</h2><span>{doneCount} / {items.length} 완료</span></div>
           <form onSubmit={saveItem}>
@@ -177,3 +194,5 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />)
+
+
