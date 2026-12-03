@@ -32,7 +32,7 @@ function useSchoolData(query, retry) {
     load()
     return () => controller.abort()
   }, [query, retry])
-  return state?.query === query && state.retry === retry ? state : null
+  return state && state.query === query && state.retry === retry ? state : null
 }
 
 export default function Timetable({ addItems }) {
